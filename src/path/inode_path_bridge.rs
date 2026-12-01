@@ -1384,6 +1384,8 @@ where
 mod tests {
     use super::*;
 
+    use std::pin::pin;
+
     fn manager() -> InodeNameManager {
         Arc::into_inner(InodePathBridge::new(()).inode_name_manager)
             .unwrap()
@@ -1670,7 +1672,7 @@ mod tests {
         });
         let mut cx = Context::from_waker(std::task::Waker::noop());
         {
-            let mut call = Box::pin(bridge.readdirplus(request(), ROOT_INODE, 0, 0, 0));
+            let mut call = pin!(bridge.readdirplus(request(), ROOT_INODE, 0, 0, 0));
             // the first entry is counted, then the listing waits
             assert!(call.as_mut().poll(&mut cx).is_pending());
         }
